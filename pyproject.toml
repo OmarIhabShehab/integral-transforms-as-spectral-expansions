@@ -1,0 +1,9 @@
+[project]
+name = "pde-talk"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "manim>=0.22.1",
+    "manim-slides[pyside6]>=5.7.1",
+    "scipy>=1.18.1",
+]
