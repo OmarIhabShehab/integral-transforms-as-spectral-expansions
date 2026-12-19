@@ -3,6 +3,8 @@
 A slide-by-slide animated talk, built with [Manim Community](https://www.manim.community/) and
 [manim-slides](https://manim-slides.eertmans.be/).
 
+**[Watch the talk online](https://youssefmohamedibrahim.github.io/integral-transforms-as-spectral-expansions/)** (→ / ← to move, `F` for fullscreen), or download the offline 4K files from the [latest release](https://github.com/YoussefMohamedIbrahim/integral-transforms-as-spectral-expansions/releases/latest).
+
 ## Setup (once)
 
 ```bash
