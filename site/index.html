@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integral Transforms as Spectral Expansions</title>
+<meta name="description" content="An animated talk that derives the Fourier, Laplace, Hankel and Mellin transforms from one idea, with an interactive picture of poles merging into a branch cut.">
+<style>
+:root { --bg: #0c1014; --panel: #161b22; --line: #2b323b; --ink: #ececec; --mute: #a4abb3; --x: #58c4dd; --k: #f4d35e; --hot: #fc6255; --pole: #ff8c42; --cplx: #5cd0b3; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+main, header, footer { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+a { color: var(--x); text-underline-offset: 3px; }
+h1, h2 { font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-weight: 400; line-height: 1.15; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(28px, 4vw, 44px); }
+h2 { font-size: clamp(24px, 3vw, 34px); }
+header { padding-top: 32px; padding-bottom: 20px; display: flex; flex-wrap: wrap; gap: 12px 40px; align-items: end; justify-content: space-between; }
+header p { margin: 8px 0 0; color: var(--mute); }
+header nav { display: flex; gap: 24px; padding-bottom: 2px; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--k); outline-offset: 2px; border-radius: 4px; }
+
+#stage { background: var(--bg); }
+#screen { position: relative; aspect-ratio: 16 / 9; width: min(100%, max(640px, calc((100vh - 330px) * 16 / 9))); margin: 0 auto; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; }
+#screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; visibility: hidden; }
+#screen video.on { visibility: visible; }
+#start { position: absolute; inset: 0; width: 100%; display: grid; place-items: end center; padding-bottom: 7%; }
+#start span { width: 88px; height: 88px; border-radius: 50%; background: var(--k); display: grid; place-items: center; }
+#start svg { width: 38px; margin-left: 7px; }
+#start.cover { background: center / cover url(poster.jpg); }
+#start[hidden] { display: none; }
+#note { min-height: 3.3em; margin: 14px auto 10px; max-width: 78ch; text-align: center; text-wrap: balance; }
+#stage.quiet #note { visibility: hidden; }
+#bar { display: flex; align-items: center; gap: 6px; }
+#bar button { height: 44px; min-width: 44px; padding: 0 12px; border-radius: 8px; color: var(--mute); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+#bar button:hover { background: var(--panel); color: var(--ink); }
+#bar button[aria-pressed="true"] { color: var(--ink); }
+#bar svg { width: 20px; height: 20px; fill: currentColor; }
+#play { color: var(--k) !important; }
+#count { margin-left: auto; color: var(--mute); font-variant-numeric: tabular-nums; }
+#parts { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; align-items: start; }
+#parts button { width: 100%; padding: 10px 2px 0; text-align: left; color: var(--mute); font-size: 14px; line-height: 1.3; }
+#parts i { display: block; height: 4px; border-radius: 2px; background: var(--line); margin-bottom: 8px; overflow: hidden; }
+#parts b { display: block; height: 100%; width: 0; background: var(--k); }
+#parts button:hover, #parts [aria-current] { color: var(--ink); }
+#stage:fullscreen { display: flex; flex-direction: column; justify-content: center; padding: 0 24px 12px; }
+#stage:fullscreen #screen { border: 0; width: min(100%, calc((100vh - 130px) * 16 / 9)); margin: 0 auto; }
+#stage:fullscreen.quiet #screen { width: min(100%, calc((100vh - 62px) * 16 / 9)); }
+#stage:fullscreen.quiet #note, #stage:fullscreen #parts { display: none; }
+#stage:fullscreen #note { margin: 6px auto; min-height: 1.6em; }
+.keys { color: var(--mute); font-size: 15px; margin: 20px 0 0; }
+
+#rod { margin-top: 72px; padding-top: 40px; border-top: 1px solid var(--line); }
+#rod > p { max-width: 70ch; color: var(--mute); }
+.plots { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; margin-top: 24px; }
+figure { margin: 0; }
+figcaption { margin-bottom: 8px; }
+canvas { display: block; width: 100%; border: 1px solid var(--line); border-radius: 10px; }
+.controls { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; margin-top: 20px; }
+label { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
+output { font-variant-numeric: tabular-nums; }
+input[type=range] { grid-column: 1 / -1; width: 100%; height: 32px; margin: 0; accent-color: var(--k); }
+#says { min-height: 3.2em; margin: 20px 0 0; max-width: 78ch; }
+.key { display: inline-block; width: 22px; height: 0; border-top: 3px solid; vertical-align: .28em; margin-right: 6px; }
+.key + span { margin-right: 18px; }
+footer { margin-top: 72px; padding-top: 24px; padding-bottom: 48px; border-top: 1px solid var(--line); color: var(--mute); }
+footer p { margin: 0 0 8px; }
+@media (max-width: 800px) {
+  main, header, footer { padding-left: 16px; padding-right: 16px; }
+  .plots, .controls { grid-template-columns: 1fr; }
+  #parts { grid-template-columns: repeat(5, 1fr); }
+  #parts button { font-size: 13px; padding-bottom: 10px; }
+  #start span { width: 60px; height: 60px; }
+  #start svg { width: 26px; margin-left: 5px; }
+  #bar .word { display: none; }
+  .keys { display: none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Integral Transforms as Spectral Expansions</h1>
+    <p>Fourier, Laplace, Hankel and Mellin, derived from one idea</p>
+  </div>
+  <nav>
+    <a href="https://github.com/OmarIhabShehab/integral-transforms-as-spectral-expansions/blob/main/Integral%20Transforms%20as%20Spectral%20Expansions.pdf">Report</a>
+    <a href="https://github.com/OmarIhabShehab/integral-transforms-as-spectral-expansions">Code</a>
+  </nav>
+</header>
+<main>
+  <section id="stage" aria-label="The talk">
+    <div id="screen">
+      <video muted playsinline preload="auto"></video><video muted playsinline preload="none"></video>
+      <button id="start" class="cover" aria-label="Play the talk"><span><svg viewBox="0 0 24 24" fill="#0c1014"><path d="M4 2l18 10L4 22z"/></svg></span></button>
+    </div>
+    <p id="note" aria-live="polite"></p>
+    <div id="bar">
+      <button id="prev" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M16 4v16L5 12z"/></svg></button>
+      <button id="play"><svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg><span class="label">Play</span></button>
+      <button id="next" aria-label="Next step"><svg viewBox="0 0 24 24"><path d="M8 4v16l11-8z"/></svg></button>
+      <span id="count"></span>
+      <button id="notes" aria-pressed="true" aria-label="Notes"><svg viewBox="0 0 24 24"><path d="M3 5h18v2H3zm0 6h18v2H3zm0 6h11v2H3z"/></svg><span class="word">Notes</span></button>
+      <button id="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M3 3h7v2H5v5H3zm11 0h7v7h-2V5h-5zM3 14h2v5h5v2H3zm16 0h2v7h-7v-2h5z"/></svg><span class="word">Full screen</span></button>
+    </div>
+    <ol id="parts"></ol>
+    <p class="keys">Play runs the whole talk and pauses long enough to read each note. To present it, use the arrow keys or a clicker. F is full screen and N hides the notes.</p>
+  </section>
+
+  <section id="rod">
+    <h2>Stretch the rod until its poles become a cut</h2>
+    <p>One end of a cold rod of length L is held at temperature 1 and the other at 0. The Laplace transform of its temperature has a pole at s = −(nπ/L)² for every mode of the rod. Make the rod longer and watch the poles close up.</p>
+    <div class="plots">
+      <figure><figcaption>Transform U(0.7, s) in the complex plane, coloured by phase</figcaption><canvas id="plane" role="img" aria-label="Phase of the transform in the s-plane with a cross on every pole"></canvas></figure>
+      <figure><figcaption><span class="key" style="color:var(--x)"></span><span>rod of length L</span><span class="key" style="color:var(--k);border-top-style:dashed"></span><span>endless rod</span></figcaption><canvas id="heat" role="img" aria-label="Temperature along the rod compared with an endless rod"></canvas></figure>
+    </div>
+    <div class="controls">
+      <label>Rod length L<output id="Lo"></output><input id="L" type="range" min="0" max="1" step="0.002" value="0.12"></label>
+      <label>Time t<output id="to"></output><input id="t" type="range" min="0" max="1" step="0.005" value="0.62"></label>
+    </div>
+    <p id="says" aria-live="polite"></p>
+  </section>
+</main>
+<footer>
+  <p>Youssef Mohamed, Omar Ihab, Mohamed Tamer, Mazen Adel and Khaled Yasser. Partial Differential Equations and Complex Analysis, Zewail City, Fall 2026. Instructor: Dr Ahmed Ali.</p>
+  <p>The talk is made with Manim. The 4K version is in <a href="https://github.com/YoussefMohamedIbrahim/integral-transforms-as-spectral-expansions/releases/latest">Youssef Mohamed's release</a>.</p>
+</footer>
+
+<script src="slides.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+
+/* ---------- the talk: ten videos, each with a list of stops ---------- */
+const FRAME = 1 / 60, vids = [...document.querySelectorAll("#screen video")], label = document.querySelector("#play .label"), icon = document.querySelector("#play path");
+const steps = TALK.flatMap((part, p) => part.stops.map((s, i) => ({ part: p, from: i ? part.stops[i - 1].end : 0, ...s })));
+let at = 0, auto = false, live = vids[0], timer = 0, started = false, done = false;
+const file = p => `talk/${String(p + 1).padStart(2, "0")}.mp4`;
+const first = p => steps.findIndex(s => s.part === p);
+vids.forEach(v => { v.sec = -1; });
+function load(v, p) { if (v.sec !== p && TALK[p]) { v.sec = p; v.src = file(p); v.preload = "auto"; v.load(); } }
+function ready(v) { return v.readyState >= 2 ? Promise.resolve() : new Promise(r => v.addEventListener("loadeddata", r, { once: true })); }
+let turn = 0;
+async function go(n, still) {
+  if (n < 0 || n >= steps.length) { auto = false; paint(); return; }
+  clearTimeout(timer); timer = 0; const mine = ++turn, s = steps[n]; at = n; done = true; started = true; $("start").hidden = true; paint();
+  const v = vids.find(v => v.sec === s.part) || vids.find(v => v !== live); load(v, s.part); await ready(v); if (mine !== turn) return;
+  const target = still ? s.end - FRAME * 1.5 : s.from + FRAME / 2;
+  if (v !== live || Math.abs(v.currentTime - target) > .06) { v.currentTime = target; await new Promise(r => v.addEventListener("seeked", r, { once: true })); if (mine !== turn) return; }
+  if (v !== live) { live.pause(); live.classList.remove("on"); live = v; }
+  live.classList.add("on"); load(vids.find(v => v !== live), s.part + 1);
+  if (still && !s.loop) live.pause(); else { done = false; live.play().catch(() => {}); }
+}
+function tick() {
+  if (!done && started && (!live.paused || live.ended) && !live.seeking) {
+    const s = steps[at];
+    if (live.sec === s.part && live.currentTime >= s.end - FRAME * 1.6) {
+      if (s.loop) { live.currentTime = s.from + FRAME / 2; if (live.paused) live.play().catch(() => {}); if (auto && !timer) wait(s); }
+      else { done = true; live.pause(); if (auto) wait(s); }
+    }
+  }
+  requestAnimationFrame(tick);
+}
+function wait(s) { timer = setTimeout(() => { timer = 0; if (auto) go(at + 1); }, Math.max(700, (s.note || "").length * 38 - (s.end - s.from) * 600)); }
+function paint() {
+  const s = steps[at]; $("note").textContent = s.note || ""; $("count").textContent = `${at + 1} / ${steps.length}`;
+  label.textContent = auto ? "Pause" : "Play"; icon.setAttribute("d", auto ? "M6 4h4v16H6zm8 0h4v16h-4z" : "M6 3l15 9-15 9z");
+  [...$("parts").children].forEach((li, p) => { const n = steps.filter(s => s.part === p).length, d = p < s.part ? n : p > s.part ? 0 : at - first(p) + 1; li.querySelector("b").style.width = 100 * d / n + "%"; li.firstChild.toggleAttribute("aria-current", p === s.part); });
+}
+function toggle() { auto = !auto; clearTimeout(timer); timer = 0; paint(); if (!auto) live.pause(); else if (!started) go(at); else if (live.currentTime < steps[at].end - FRAME * 3) live.play(); else go(at + 1); }
+function step(d) { auto = false; go(at + d, d < 0); }
+TALK.forEach((part, p) => { const li = document.createElement("li"); li.innerHTML = `<button><i><b></b></i>${part.name}</button>`; li.firstChild.onclick = () => go(first(p)); $("parts").append(li); });
+$("start").onclick = () => { auto = true; go(at); }; $("play").onclick = toggle; $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
+$("screen").addEventListener("click", e => { if (!e.target.closest("#start")) step(e.offsetX < e.currentTarget.clientWidth * .25 ? -1 : 1); });
+$("notes").onclick = () => { const q = $("stage").classList.toggle("quiet"); $("notes").setAttribute("aria-pressed", !q); };
+$("full").onclick = () => document.fullscreenElement ? document.exitFullscreen() : $("stage").requestFullscreen?.();
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches("input")) return;
+  const act = { ArrowRight: () => step(1), PageDown: () => step(1), ArrowLeft: () => step(-1), PageUp: () => step(-1), f: $("full").onclick, n: $("notes").onclick, " ": e.target.matches("button, a") ? null : toggle }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+  if (act) { e.preventDefault(); act(); }
+});
+const wanted = +location.hash.slice(1); if (wanted >= 1 && wanted <= TALK.length) { at = first(wanted - 1); $("start").classList.remove("cover"); }
+load(live, steps[at].part); live.classList.add("on");
+ready(live).then(() => { if (!started) live.currentTime = steps[at].end - FRAME * 2; });
+paint(); requestAnimationFrame(tick);
+
+/* ---------- the rod ---------- */
+const X = 0.7, RE = [-52, 18], cp = $("plane"), ch = $("heat"), gp = cp.getContext("2d"), gh = ch.getContext("2d"), off = document.createElement("canvas"), css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const wheel = Array.from({ length: 720 }, (_, i) => { const a = i / 720 * 2 * Math.PI, L = .46, C = .085, A = C * Math.cos(a), B = C * Math.sin(a), l = (L + .3963 * A + .2158 * B) ** 3, m = (L - .1056 * A - .0639 * B) ** 3, s = (L - .0895 * A - 1.2915 * B) ** 3, g = v => 255 * (v <= .0031308 ? 12.92 * v : 1.055 * Math.max(v, 0) ** (1 / 2.4) - .055); return [g(4.0767 * l - 3.3077 * m + .231 * s), g(-1.2684 * l + 2.6098 * m - .3413 * s), g(-.0042 * l - .7034 * m + 1.7076 * s)]; });
+function erfc(x) { const t = 1 / (1 + .5 * Math.abs(x)), r = t * Math.exp(-x * x - 1.26551223 + t * (1.00002368 + t * (.37409196 + t * (.09678418 + t * (-.18628806 + t * (.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-.82215223 + t * .17087277))))))))); return x < 0 ? 2 - r : r; }
+function rod(x, t, L) { let u = 1 - x / L; for (let n = 1; n < 4000; n++) { const d = Math.exp(-((n * Math.PI / L) ** 2) * t); if (d < 1e-9) break; u -= 2 / Math.PI * Math.sin(n * Math.PI * x / L) / n * d; } return u; }
+function field(L, w, h) {  // U = exp(-qX) (1 - exp(-2q(L-X))) / (s (1 - exp(-2qL))), q = sqrt(s); the lower half is the mirror image
+  off.width = w; off.height = h; const g = off.getContext("2d"), im = g.createImageData(w, h), k = (RE[1] - RE[0]) / w;
+  for (let j = 0; j < h / 2; j++) for (let i = 0; i < w; i++) {
+    const a = RE[0] + (i + .5) * k, b = (h / 2 - j - .5) * k, r = Math.hypot(a, b), p = Math.sqrt((r + a) / 2), q = Math.sqrt((r - a) / 2);
+    const e1 = Math.exp(-2 * p * (L - X)), e2 = Math.exp(-2 * p * L), n1 = 1 - e1 * Math.cos(2 * q * (L - X)), n2 = e1 * Math.sin(2 * q * (L - X)), d1 = 1 - e2 * Math.cos(2 * q * L), d2 = e2 * Math.sin(2 * q * L);
+    const arg = -q * X + Math.atan2(n2, n1) - Math.atan2(d2, d1) - Math.atan2(b, a), mag = -p * X + Math.log(Math.hypot(n1, n2) / Math.hypot(d1, d2) / r), f = mag / .6931 - Math.floor(mag / .6931), light = .72 + .28 * f;
+    for (const [y, s] of [[j, 1], [h - 1 - j, -1]]) { const c = wheel[((Math.round(s * arg / Math.PI * 360) % 720) + 720) % 720], o = 4 * (y * w + i); im.data[o] = c[0] * light; im.data[o + 1] = c[1] * light; im.data[o + 2] = c[2] * light; im.data[o + 3] = 255; }
+  }
+  g.putImageData(im, 0, 0);
+}
+function size(c, ratio) { const d = Math.min(devicePixelRatio || 1, 2), w = c.clientWidth, h = Math.round(w * ratio); c.style.height = h + "px"; c.width = w * d; c.height = h * d; c.getContext("2d").setTransform(d, 0, 0, d, 0, 0); return [w, h]; }
+let dirty = true;
+function draw() {
+  dirty = false; const L = 1.2 * (45 / 1.2) ** +$("L").value, t = .02 * 250 ** +$("t").value; $("Lo").textContent = L.toFixed(L < 10 ? 1 : 0); $("to").textContent = t.toFixed(2);
+  let [w, h] = size(cp, .56); field(L, 2 * Math.round(Math.min(w, 700) / 2), 2 * Math.round(Math.min(w, 700) * .28)); gp.imageSmoothingEnabled = true; gp.drawImage(off, 0, 0, w, h);
+  const sx = v => (v - RE[0]) / (RE[1] - RE[0]) * w, y0 = h / 2; gp.strokeStyle = "rgb(236 236 236 / .45)"; gp.lineWidth = 1; gp.beginPath(); gp.moveTo(0, y0); gp.lineTo(w, y0); gp.moveTo(sx(0), 0); gp.lineTo(sx(0), h); gp.stroke();
+  gp.strokeStyle = css("--pole"); let count = 0; const cross = (x, r) => { gp.moveTo(x - r, y0 - r); gp.lineTo(x + r, y0 + r); gp.moveTo(x - r, y0 + r); gp.lineTo(x + r, y0 - r); }; gp.lineWidth = 2; gp.beginPath(); cross(sx(0), 6);
+  for (let n = 1; (n * Math.PI / L) ** 2 < -RE[0]; n++) { count++; const gap = w / 70 * (Math.PI / L) ** 2 * (2 * n - 1); cross(sx(-((n * Math.PI / L) ** 2)), Math.max(2.2, Math.min(6, gap * .42))); } gp.stroke();
+  gp.fillStyle = css("--ink"); gp.font = "14px " + getComputedStyle(document.body).fontFamily; gp.textAlign = "right"; gp.fillText("Re s", w - 10, y0 - 8); gp.textAlign = "left"; gp.fillText("Im s", sx(0) + 8, 18);
+  [w, h] = size(ch, w > 560 ? .7 : .56); const m = { l: 38, r: 14, t: 14, b: 34 }, XM = 6, px = x => m.l + x / XM * (w - m.l - m.r), py = u => h - m.b - u * (h - m.t - m.b);
+  gh.font = gp.font; gh.fillStyle = css("--mute"); gh.strokeStyle = css("--line"); gh.lineWidth = 1; for (const u of [0, .5, 1]) { gh.beginPath(); gh.moveTo(px(0), py(u)); gh.lineTo(px(XM), py(u)); gh.stroke(); gh.textAlign = "right"; gh.fillText(u, m.l - 8, py(u) + 5); }
+  gh.textAlign = "center"; for (let x = 0; x < XM; x += 2) gh.fillText(x, px(x), h - 12); gh.textAlign = "right"; gh.fillText("position x", px(XM), h - 12);
+  let gap = 0; const end = Math.min(L, XM); gh.lineWidth = 3; gh.lineJoin = "round"; gh.strokeStyle = css("--x"); gh.beginPath(); for (let i = 0; i <= 160; i++) { const x = end * i / 160; gh.lineTo(px(x), py(rod(x, t, L))); } gh.stroke();
+  for (let i = 0; i <= 200; i++) { const x = L * i / 200; gap = Math.max(gap, Math.abs(rod(x, t, L) - erfc(x / 2 / Math.sqrt(t)))); }
+  gh.strokeStyle = css("--k"); gh.lineWidth = 2; gh.setLineDash([7, 6]); gh.beginPath(); for (let i = 0; i <= 160; i++) { const x = XM * i / 160; gh.lineTo(px(x), py(erfc(x / 2 / Math.sqrt(t)))); } gh.stroke(); gh.setLineDash([]);
+  if (L < XM) { gh.fillStyle = css("--x"); gh.beginPath(); gh.arc(px(L), py(0), 5, 0, 7); gh.fill(); }
+  $("says").textContent = `${count} ${count === 1 ? "pole" : "poles"} left of the origin in view. ` + (gap > .01 ? `The far end still matters: the two rods differ by up to ${gap.toFixed(2)}.` : gap > 1e-6 ? `The far end hardly matters: the two rods differ by less than ${(10 ** Math.ceil(Math.log10(gap))).toFixed(Math.max(0, -Math.ceil(Math.log10(gap))))}.` : "The heat has not reached the far end, so the sum over modes and the endless rod give the same curve.") + (L > 25 ? " On this scale the row of poles already looks like the branch cut." : "");
+}
+const redraw = () => { if (!dirty) { dirty = true; requestAnimationFrame(draw); } };
+$("L").oninput = $("t").oninput = redraw; addEventListener("resize", redraw); draw();
+</script>
+</body>
+</html>
