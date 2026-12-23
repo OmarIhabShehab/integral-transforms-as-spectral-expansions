@@ -1,11 +1,10 @@
-# Publish talk.html from the latest release as the GitHub Pages site.
-# Runs when the site script changes; run it by hand after replacing the talk.
+# Publish the site folder as the GitHub Pages site.
 name: Publish talk
 
 on:
   push:
     branches: [main]
-    paths: [tools/make_site.py, .github/workflows/pages.yml]
+    paths: [site/**, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
@@ -24,11 +23,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Download the talk
-        run: gh release download --pattern talk.html --dir dist
-        env:
-          GH_TOKEN: ${{ github.token }}
-      - run: python3 tools/make_site.py dist/talk.html site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
