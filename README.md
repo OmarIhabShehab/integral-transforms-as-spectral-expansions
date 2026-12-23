@@ -12,7 +12,12 @@ The Fourier, Laplace, Hankel and Mellin transforms are usually taught as separat
 
 Take a Sturm–Liouville operator $L$ with weight $w$, and let $G$ be the Green's function of $L - \lambda$. Then, for any suitable $f$,
 
-$$\begin{aligned} f(x) = {} & \frac{1}{2\pi i}\int_{\text{spectrum}}\int_a^b \big[G(x,\xi;\lambda+i0) - G(x,\xi;\lambda-i0)\big]\,f(\xi)\,w(\xi)\,d\xi\,d\lambda \\ & + \sum_{\text{poles}} (\text{eigenfunction terms}). \end{aligned}$$
+```math
+\begin{aligned}
+f(x) = {} & \frac{1}{2\pi i}\int_{\text{spectrum}}\int_a^b \big[G(x,\xi;\lambda+i0) - G(x,\xi;\lambda-i0)\big]\,f(\xi)\,w(\xi)\,d\xi\,d\lambda
+\\ & + \sum_{\text{poles}} (\text{eigenfunction terms}).
+\end{aligned}
+```
 
 A bounded domain leaves only poles, and this is the usual series. An unbounded or singular one leaves a branch cut, and the jump of $G$ across it is the transform. The geometry of a problem picks the operator, and the operator picks the transform:
 
