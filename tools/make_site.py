@@ -3,7 +3,8 @@
     python tools/make_site.py dist/talk.html site
 
 The videos embedded in talk.html are written unchanged to site/videos/ and
-site/index.html points to them. Used by .github/workflows/pages.yml.
+site/index.html points to them. Give a new folder as the target: the site/
+folder of this repository holds its own player and would be overwritten.
 """
 
 import base64
