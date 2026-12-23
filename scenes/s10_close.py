@@ -197,24 +197,23 @@ class CloseScene(Slide):
         XS = [-5.68, -2.84, 0.0, 2.84, 5.68]
         kx = XS[4]
         members = [
-            ("Youssef", "Youssef Mohamed", "202400956", FourierMachine, X_COL,
+            ("Youssef", "Youssef Mohamed", FourierMachine, X_COL,
              r"Fourier", r"circles $e^{int}$", {}),
-            ("Omar", "Omar Ihab", "202401437", ToroidalMachine, T_COL,
+            ("Omar", "Omar Ihab", ToroidalMachine, T_COL,
              r"Mehler--Fock", r"circles in toroidal coordinates", {}),
-            ("Mohamed", "Mohamed Tamer", "202400792", MellinMachine, ACCENT,
+            ("Mohamed", "Mohamed Tamer", MellinMachine, ACCENT,
              r"Mellin", r"circles in $\ln r$", {}),
-            ("Mazen", "Mazen Adel", "202400692", LaplaceMachine, POLE,
+            ("Mazen", "Mazen Adel", LaplaceMachine, POLE,
              r"Laplace", r"$e^{st}$ with $\mathrm{Re}\,s \neq 0$: spirals", {}),
-            ("Khaled", "Khaled Yasser", "202402584", XYMachine, K_COL,
+            ("Khaled", "Khaled Yasser", XYMachine, K_COL,
              r"Fourier sine \& cosine", r"$x$ and $y$ drawn separately",
              dict(x_base=kx + 1j * (PY - PH / 2 + 0.15), y_base=(kx - 1.25) + 1j * PY)),
         ]
         machines, heads, labs = [], VGroup(), VGroup()
-        for (key, full, sid, cls, col, tname, tdesc, kw), cx in zip(members, XS):
+        for (key, full, cls, col, tname, tdesc, kw), cx in zip(members, XS):
             m = cls(key, [cx, PY, 0], PH, col, col, **kw)
             machines.append(m)
-            nm = VGroup(Tex(full, color=FG).scale(0.5), Tex(sid, color=MUTED).scale(0.4)).arrange(DOWN, buff=0.08)
-            nm.move_to([cx, 1.78, 0])
+            nm = Tex(full, color=FG).scale(0.5).move_to([cx, 1.89, 0])
             heads.add(nm)
             lb = VGroup(Tex(tname, color=col).scale(0.5), Tex(tdesc, color=MUTED).scale(0.42)).arrange(DOWN, buff=0.08)
             lb.move_to([cx, PY - PH / 2 - 0.55, 0])
