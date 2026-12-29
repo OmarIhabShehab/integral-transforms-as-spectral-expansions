@@ -94,6 +94,6 @@ To add a scene, copy `scenes/s03_fourier.py`, take the colours from `scenes/styl
 
 Partial Differential Equations and Complex Analysis, Zewail City, Fall 2026. Instructor: Dr Ahmed Ali.
 
-Youssef Mohamed, Omar Ihab, Mohamed Tamer, Mazen Adel and Khaled Yasser.
+Youssef Mohamed, Omar Ihab, [Mohamed Tamer](https://github.com/MohamedO6), Mazen Adel and Khaled Yasser.
 
 Youssef Mohamed first published the project at [YoussefMohamedIbrahim/integral-transforms-as-spectral-expansions](https://github.com/YoussefMohamedIbrahim/integral-transforms-as-spectral-expansions). This repository starts from that one and adds `verify.py` and the website in `site/`.
